@@ -1,0 +1,102 @@
+version: '3.9'
+
+services:
+  # ── MongoDB ──────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: reloop_mongodb
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: reloop
+      MONGO_INITDB_ROOT_PASSWORD: reloop_dev_password
+      MONGO_INITDB_DATABASE: reloop
+    volumes:
+      - mongodb_data:/data/db
+      - ./scripts/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    networks:
+      - reloop_network
+
+  # ── Redis ────────────────────────────────────────────────
+  redis:
+    image: redis:7.2-alpine
+    container_name: reloop_redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    command: redis-server --appendonly yes --requirepass reloop_redis_password
+    volumes:
+      - redis_data:/data
+    networks:
+      - reloop_network
+
+  # ── MongoDB Express (Dev UI) ─────────────────────────────
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: reloop_mongo_express
+    restart: unless-stopped
+    ports:
+      - '8081:8081'
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: reloop
+      ME_CONFIG_MONGODB_ADMINPASSWORD: reloop_dev_password
+      ME_CONFIG_MONGODB_URL: mongodb://reloop:reloop_dev_password@mongodb:27017/
+      ME_CONFIG_BASICAUTH: false
+    depends_on:
+      - mongodb
+    networks:
+      - reloop_network
+
+  # ── Redis Commander (Dev UI) ─────────────────────────────
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: reloop_redis_commander
+    restart: unless-stopped
+    ports:
+      - '8082:8081'
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: reloop_redis_password
+    depends_on:
+      - redis
+    networks:
+      - reloop_network
+
+  # ── Backend ──────────────────────────────────────────────
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: reloop_backend
+    restart: unless-stopped
+    ports:
+      - '5000:5000'
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: mongodb://reloop:reloop_dev_password@mongodb:27017/reloop?authSource=admin
+      REDIS_URL: redis://:reloop_redis_password@redis:6379
+    env_file:
+      - ./apps/backend/.env
+    depends_on:
+      - mongodb
+      - redis
+    volumes:
+      - ./apps/backend:/app
+      - /app/node_modules
+    networks:
+      - reloop_network
+    profiles:
+      - full
+
+volumes:
+  mongodb_data:
+    name: reloop_mongodb_data
+  redis_data:
+    name: reloop_redis_data
+
+networks:
+  reloop_network:
+    name: reloop_network
+    driver: bridge

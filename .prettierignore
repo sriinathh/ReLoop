@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+.next
+.expo
+coverage
+*.lock
+pnpm-lock.yaml
+.turbo
+.cache
+public

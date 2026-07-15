@@ -1,0 +1,42 @@
+{
+  "name": "reloop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ReLoop — AI-Powered Smart Recycling Ecosystem",
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "lint:fix": "turbo lint:fix",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "clean": "turbo clean && rimraf node_modules",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\" --ignore-path .prettierignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\" --ignore-path .prettierignore",
+    "mobile": "turbo dev --filter=@reloop/mobile-app",
+    "admin": "turbo dev --filter=@reloop/admin-dashboard",
+    "partner": "turbo dev --filter=@reloop/partner-dashboard",
+    "company": "turbo dev --filter=@reloop/company-dashboard",
+    "website": "turbo dev --filter=@reloop/website",
+    "backend": "turbo dev --filter=@reloop/backend"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-prettier": "^5.2.1",
+    "eslint-plugin-react": "^7.35.0",
+    "eslint-plugin-react-hooks": "^4.6.2",
+    "prettier": "^3.3.3",
+    "rimraf": "^5.0.10",
+    "turbo": "^2.3.0",
+    "typescript": "^5.5.4"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.12.0"
+}

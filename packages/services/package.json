@@ -1,0 +1,23 @@
+{
+  "name": "@reloop/services",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared service abstractions for ReLoop",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix"
+  },
+  "dependencies": {
+    "@reloop/types": "workspace:*",
+    "@reloop/constants": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "*"
+  }
+}

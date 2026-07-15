@@ -1,0 +1,7 @@
+// @reloop/mobile-app — Onboarding stack layout
+import React from 'react';
+import { Stack } from 'expo-router';
+
+export default function OnboardingLayout(): React.JSX.Element {
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
