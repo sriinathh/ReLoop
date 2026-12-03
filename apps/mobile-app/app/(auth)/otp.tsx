@@ -1,75 +1,138 @@
-// @reloop/mobile-app — OTP verification screen with 6-digit input
-import React, { useRef, useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+// @reloop/mobile-app — OTP verification screen: 6-digit code + resend countdown
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 
-const OTP_LENGTH = 6;
+import {
+  ScreenWrapper,
+  ScreenHeader,
+  OTPInput,
+  EmeraldButton,
+} from '@/components/ui';
+import { COLORS, FONTS, FONT_SIZES } from '@/theme/design-system';
+
+const RESEND_SECONDS = 25;
+
+function formatTime(seconds: number): string {
+  const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const ss = String(seconds % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
 
 export default function OtpScreen(): React.JSX.Element {
-  const router = useRouter();
-  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
-  const inputRefs = useRef<(TextInput | null)[]>([]);
+  const [otp, setOtp] = useState('');
+  const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
 
-  // TODO: implement OTP verification use-case
-  // TODO: wire up auto-focus and digit navigation
-
-  function handleChange(text: string, index: number): void {
-    const updated = [...otp];
-    updated[index] = text.slice(-1);
-    setOtp(updated);
-    if (text && index < OTP_LENGTH - 1) {
-      inputRefs.current[index + 1]?.focus();
-    }
-  }
-
-  function handleKeyPress(key: string, index: number): void {
-    if (key === 'Backspace' && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  }
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [secondsLeft]);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Verify OTP</Text>
-      <Text style={styles.subtitle}>Enter the 6-digit code sent to your number</Text>
+    <ScreenWrapper
+      scrollable={false}
+      statusBarStyle="dark-content"
+      contentContainerStyle={styles.content}
+    >
+      <ScreenHeader title="Verify Phone" showBack onBack={() => router.back()} />
 
-      <View style={styles.otpRow}>
-        {otp.map((digit, i) => (
-          <TextInput
-            key={i}
-            ref={(el) => { inputRefs.current[i] = el; }}
-            style={[styles.otpInput, digit ? styles.otpInputFilled : null]}
-            value={digit}
-            onChangeText={(text) => handleChange(text, i)}
-            onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, i)}
-            keyboardType="number-pad"
-            maxLength={1}
-            textAlign="center"
-          />
-        ))}
+      <View style={styles.inner}>
+        {/* Phone icon */}
+        <View style={styles.iconCircle}>
+          <Text style={styles.iconEmoji}>📱</Text>
+        </View>
+
+        <Text style={styles.title}>Verify Phone</Text>
+        <Text style={styles.subtitle}>Enter the 6-digit code sent to</Text>
+        <Text style={styles.phone}>+91 98765 43210</Text>
+
+        {/* OTP boxes */}
+        <OTPInput value={otp} onChange={setOtp} length={6} style={styles.otp} />
+
+        {/* Resend */}
+        <Text style={styles.resend}>
+          {secondsLeft > 0 ? (
+            <>Resend Code in {formatTime(secondsLeft)}</>
+          ) : (
+            <Text style={styles.resendActive}>Resend Code</Text>
+          )}
+        </Text>
+
+        {/* Verify */}
+        <EmeraldButton
+          title="Verify OTP"
+          size="lg"
+          onPress={() => router.replace('/(auth)/complete-profile')}
+          style={styles.verify}
+        />
+
+        <Text style={styles.footer}>🔒 Secure verification powered by Firebase</Text>
       </View>
-
-      <Pressable style={styles.button}>
-        <Text style={styles.buttonText}>Verify</Text>
-      </Pressable>
-
-      <Pressable style={styles.resend}>
-        <Text style={styles.resendText}>Didn't receive? <Text style={styles.resendLink}>Resend OTP</Text></Text>
-      </Pressable>
-    </View>
+    </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  container:     { flex: 1, backgroundColor: '#fff', padding: 24, justifyContent: 'center' },
-  title:         { fontSize: 24, fontWeight: '700', color: '#111827', textAlign: 'center' },
-  subtitle:      { fontSize: 14, color: '#6B7280', textAlign: 'center', marginTop: 8, marginBottom: 32 },
-  otpRow:        { flexDirection: 'row', justifyContent: 'center', gap: 10, marginBottom: 32 },
-  otpInput:      { width: 48, height: 56, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, fontSize: 22, fontWeight: '700', color: '#111827', backgroundColor: '#F9FAFB' },
-  otpInputFilled: { borderColor: '#10B981', backgroundColor: '#ECFDF5' },
-  button:        { backgroundColor: '#10B981', borderRadius: 10, padding: 16, alignItems: 'center' },
-  buttonText:    { color: '#fff', fontWeight: '600', fontSize: 16 },
-  resend:        { marginTop: 20, alignItems: 'center' },
-  resendText:    { fontSize: 14, color: '#6B7280' },
-  resendLink:    { color: '#10B981', fontWeight: '600' },
+  content: {
+    paddingHorizontal: 0,
+  },
+  inner: {
+    paddingHorizontal: 24,
+    marginTop: 32,
+    alignItems: 'center',
+  },
+  iconCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconEmoji: { fontSize: 40 },
+  title: {
+    fontFamily: FONTS.bold,
+    fontSize: 24,
+    color: '#111827',
+    marginTop: 20,
+  },
+  subtitle: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.base,
+    color: COLORS.textSecondary,
+    marginTop: 8,
+  },
+  phone: {
+    fontFamily: FONTS.semiBold,
+    fontSize: 15,
+    color: COLORS.primary,
+    marginTop: 4,
+  },
+  otp: {
+    marginTop: 40,
+  },
+  resend: {
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    marginTop: 16,
+  },
+  resendActive: {
+    fontFamily: FONTS.semiBold,
+    color: COLORS.primary,
+  },
+  verify: {
+    marginTop: 40,
+  },
+  footer: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textTertiary,
+    textAlign: 'center',
+    marginTop: 20,
+  },
 });

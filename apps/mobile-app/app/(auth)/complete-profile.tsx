@@ -1,52 +1,172 @@
-// @reloop/mobile-app — Complete profile screen: name, avatar upload, address
-import React from 'react';
-import { View, Text, TextInput, StyleSheet, Pressable, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+// @reloop/mobile-app — Complete Profile screen (UI only)
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { EmeraldButton, ScreenHeader, InputField } from '@/components/ui';
+import { COLORS, FONTS, FONT_SIZES, SPACING, RADIUS, SHADOWS } from '@/theme/design-system';
 
 export default function CompleteProfileScreen(): React.JSX.Element {
-  const router = useRouter();
-
-  // TODO: implement avatar upload via expo-image-picker
-  // TODO: submit profile via user use-case
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [pin, setPin] = useState('');
+  const [upi, setUpi] = useState('');
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.inner}>
-      <Text style={styles.title}>Complete Your Profile</Text>
-      <Text style={styles.subtitle}>Help us personalise your recycling journey</Text>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <StatusBar style="dark" />
+      <ScreenHeader title="Complete Profile" showBack />
 
-      {/* Avatar Placeholder */}
-      <Pressable style={styles.avatarWrap}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarIcon}>👤</Text>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.subtitle}>Add your details</Text>
+
+        {/* Avatar */}
+        <View style={styles.avatarSection}>
+          <TouchableOpacity activeOpacity={0.85} style={styles.avatarCircle}>
+            <Text style={styles.avatarEmoji}>🧑</Text>
+            <View style={styles.cameraBadge}>
+              <Text style={styles.cameraEmoji}>📷</Text>
+            </View>
+          </TouchableOpacity>
+          <Text style={styles.addPhoto}>Add Photo</Text>
         </View>
-        <Text style={styles.uploadLabel}>Upload Photo</Text>
-      </Pressable>
 
-      <View style={styles.form}>
-        <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#9CA3AF" />
-        <TextInput style={styles.input} placeholder="Address Line 1" placeholderTextColor="#9CA3AF" />
-        <TextInput style={styles.input} placeholder="City" placeholderTextColor="#9CA3AF" />
-        <TextInput style={styles.input} placeholder="Pincode" keyboardType="number-pad" placeholderTextColor="#9CA3AF" />
-      </View>
+        {/* Form */}
+        <View style={styles.form}>
+          <InputField
+            label="Full Name"
+            placeholder="Your full name"
+            value={fullName}
+            onChangeText={setFullName}
+            leftIcon={<Text style={styles.inputIcon}>👤</Text>}
+          />
+          <InputField
+            label="Email"
+            placeholder="your@email.com"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            leftIcon={<Text style={styles.inputIcon}>✉️</Text>}
+          />
+          <InputField
+            label="Phone Number"
+            placeholder="+91 00000 00000"
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            leftIcon={<Text style={styles.inputIcon}>📱</Text>}
+          />
+          <InputField
+            label="Address"
+            placeholder="Your full address"
+            value={address}
+            onChangeText={setAddress}
+            leftIcon={<Text style={styles.inputIcon}>📍</Text>}
+          />
+          <InputField
+            label="City"
+            placeholder="City name"
+            value={city}
+            onChangeText={setCity}
+            leftIcon={<Text style={styles.inputIcon}>🏙️</Text>}
+          />
 
-      <Pressable style={styles.button} onPress={() => router.replace('/(tabs)')}>
-        <Text style={styles.buttonText}>Save & Continue</Text>
-      </Pressable>
-    </ScrollView>
+          <View style={styles.row}>
+            <InputField
+              label="State"
+              placeholder="State"
+              value={state}
+              onChangeText={setState}
+              containerStyle={styles.stateField}
+            />
+            <InputField
+              label="PIN Code"
+              placeholder="000000"
+              value={pin}
+              onChangeText={setPin}
+              keyboardType="number-pad"
+              containerStyle={styles.pinField}
+            />
+          </View>
+
+          <InputField
+            label="UPI ID (Optional)"
+            placeholder="yourname@upi"
+            value={upi}
+            onChangeText={setUpi}
+            autoCapitalize="none"
+            leftIcon={<Text style={styles.inputIcon}>💳</Text>}
+          />
+
+          <EmeraldButton
+            title="Next →"
+            size="lg"
+            style={styles.nextBtn}
+            onPress={() => router.push('/(auth)/aadhaar-verification')}
+          />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: '#fff' },
-  inner:       { padding: 24, paddingBottom: 48 },
-  title:       { fontSize: 24, fontWeight: '700', color: '#111827', textAlign: 'center', marginTop: 16 },
-  subtitle:    { fontSize: 14, color: '#6B7280', textAlign: 'center', marginTop: 4, marginBottom: 24 },
-  avatarWrap:  { alignItems: 'center', marginBottom: 24 },
-  avatar:      { width: 96, height: 96, borderRadius: 48, backgroundColor: '#ECFDF5', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#10B981' },
-  avatarIcon:  { fontSize: 40 },
-  uploadLabel: { marginTop: 8, color: '#10B981', fontWeight: '500', fontSize: 14 },
-  form:        { gap: 12, marginBottom: 24 },
-  input:       { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, padding: 14, fontSize: 15, color: '#111827', backgroundColor: '#F9FAFB' },
-  button:      { backgroundColor: '#10B981', borderRadius: 10, padding: 16, alignItems: 'center' },
-  buttonText:  { color: '#fff', fontWeight: '600', fontSize: 16 },
+  safe: { flex: 1, backgroundColor: COLORS.background },
+  scrollContent: { paddingBottom: SPACING['4xl'] },
+  subtitle: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.base,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    marginTop: SPACING.sm,
+  },
+  avatarSection: { alignItems: 'center', marginTop: SPACING.xl },
+  avatarCircle: {
+    width: 100,
+    height: 100,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SHADOWS.card,
+  },
+  avatarEmoji: { fontSize: 50 },
+  cameraBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 28,
+    height: 28,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: COLORS.background,
+  },
+  cameraEmoji: { fontSize: 14 },
+  addPhoto: {
+    fontFamily: FONTS.medium,
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.primary,
+    marginTop: SPACING.sm,
+  },
+  form: { marginTop: SPACING['2xl'], paddingHorizontal: SPACING.lg },
+  inputIcon: { fontSize: 16 },
+  row: { flexDirection: 'row', gap: SPACING.md },
+  stateField: { flex: 1 },
+  pinField: { flex: 0.8 },
+  nextBtn: { marginTop: SPACING.base },
 });

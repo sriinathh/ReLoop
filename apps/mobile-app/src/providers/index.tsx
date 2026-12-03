@@ -1,7 +1,8 @@
 // @reloop/mobile-app — Composed root provider tree: Redux > Persist > Query > Theme
 import React from 'react';
-import { ReduxProvider } from './ReduxProvider';
+
 import { QueryProvider } from './QueryProvider';
+import { ReduxProvider } from './ReduxProvider';
 import { ThemeProvider } from './ThemeProvider';
 
 interface AppProvidersProps {

@@ -1,5 +1,6 @@
 // @reloop/mobile-app — Redux slice for authentication state
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 export interface AuthState {
   isAuthenticated: boolean;

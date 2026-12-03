@@ -1,13 +1,14 @@
 // @reloop/mobile-app — Typed Button component: variants, sizes, loading, icons
 import React from 'react';
+import type {
+  ViewStyle,
+  TextStyle,
+  PressableProps} from 'react-native';
 import {
   Pressable,
   Text,
   ActivityIndicator,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  PressableProps,
+  StyleSheet
 } from 'react-native';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';

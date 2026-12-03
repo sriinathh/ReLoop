@@ -1,7 +1,7 @@
 // @reloop/mobile-app — Theme barrel: exports lightTheme, darkTheme, and AppTheme type
 import { lightColors, darkColors } from './colors';
-import { typography, fontFamilies, fontSizes } from './typography';
 import { spacing } from './spacing';
+import { typography, fontFamilies, fontSizes } from './typography';
 
 const shadows = {
   sm: {

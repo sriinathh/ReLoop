@@ -1,5 +1,6 @@
 // @reloop/mobile-app — Redux slice for notification state and FCM token
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 export interface AppNotification {
   id: string;

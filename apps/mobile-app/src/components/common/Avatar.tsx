@@ -1,6 +1,7 @@
 // @reloop/mobile-app — Avatar with image or initials fallback
 import React from 'react';
-import { View, Text, Image, StyleSheet, ViewStyle, ImageStyle } from 'react-native';
+import type { ViewStyle, ImageStyle } from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 
 interface AvatarProps {
   uri?: string | null;

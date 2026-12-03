@@ -1,6 +1,7 @@
 // @reloop/mobile-app — Hook that exposes auth state from Redux
-import { useAppSelector } from './useAppSelector';
 import type { AuthState } from '@/store';
+
+import { useAppSelector } from './useAppSelector';
 
 export interface UseAuthReturn {
   isAuthenticated: boolean;

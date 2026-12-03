@@ -1,7 +1,7 @@
 // @reloop/mobile-app — 404 not-found screen
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
 
 export default function NotFound(): React.JSX.Element {
   const router = useRouter();
@@ -10,7 +10,7 @@ export default function NotFound(): React.JSX.Element {
     <View style={styles.container}>
       <Text style={styles.code}>404</Text>
       <Text style={styles.title}>Page Not Found</Text>
-      <Text style={styles.subtitle}>The screen you're looking for doesn't exist.</Text>
+      <Text style={styles.subtitle}>{"The screen you're looking for doesn't exist."}</Text>
       <Pressable style={styles.button} onPress={() => router.back()}>
         <Text style={styles.buttonText}>Go Back</Text>
       </Pressable>

@@ -1,6 +1,7 @@
 // @reloop/mobile-app — SafeAreaView screen wrapper with consistent background and padding
 import React from 'react';
-import { StyleSheet, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface ScreenProps {

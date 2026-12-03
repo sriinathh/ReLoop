@@ -1,6 +1,7 @@
 // @reloop/mobile-app — Badge / chip component
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import type { ViewStyle, TextStyle } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 
 export type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'info';
 

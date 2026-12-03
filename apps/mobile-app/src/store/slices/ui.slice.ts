@@ -1,5 +1,6 @@
 // @reloop/mobile-app — Redux slice for global UI state (loading, toasts, modals)
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
 

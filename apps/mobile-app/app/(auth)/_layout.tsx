@@ -1,6 +1,7 @@
 // @reloop/mobile-app — Auth group Stack layout; redirects to tabs if already authenticated
-import React from 'react';
 import { Stack, Redirect } from 'expo-router';
+import React from 'react';
+
 import { useAuth } from '@/hooks';
 
 export default function AuthLayout(): React.JSX.Element {

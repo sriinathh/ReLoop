@@ -1,30 +1,128 @@
-// @reloop/mobile-app — Wallet tab screen stub
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// @reloop/mobile-app — Wallet Screen
 import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { GlassCard, SectionTitle, TransactionItem } from '@/components/ui';
+import { COLORS, FONTS, FONT_SIZES, SPACING, RADIUS, SHADOWS } from '@/theme/design-system';
+
+// ─── Placeholder data ─────────────────────────────────────────────────────────
+const TRANSACTIONS = [
+  { icon: '♻️', title: 'Plastic Bottles Pickup', subtitle: 'Jan 15, 2024 · Ramesh Kumar', amount: '₹42.55', isCredit: true, date: 'Today' },
+  { icon: '♻️', title: 'Paper & Cardboard', subtitle: 'Jan 14, 2024 · Suresh Reddy', amount: '₹28.00', isCredit: true, date: 'Yesterday' },
+  { icon: '🎁', title: 'Referral Bonus', subtitle: 'Friend joined ReLoop', amount: '₹50.00', isCredit: true, date: 'Jan 13' },
+  { icon: '💳', title: 'Withdrawal to UPI', subtitle: 'UPI: john@paytm', amount: '₹100.00', isCredit: false, date: 'Jan 12' },
+  { icon: '🛵', title: 'Pickup Cancellation Refund', subtitle: 'Pickup #RL-2024-0098', amount: '₹5.00', isCredit: true, date: 'Jan 11' },
+];
+
+const FILTERS = ['All', 'Credits', 'Debits', 'Pending'] as const;
+const QUICK_AMOUNTS = ['₹100', '₹250', '₹500'];
 
 export default function WalletScreen(): React.JSX.Element {
-  // TODO: fetch wallet balance and transactions from API
+  const [activeFilter, setActiveFilter] = useState<string>('All');
+
+  // Group transactions by their date label, preserving order
+  const groups: { date: string; items: typeof TRANSACTIONS }[] = [];
+  TRANSACTIONS.forEach((tx) => {
+    const last = groups[groups.length - 1];
+    if (last && last.date === tx.date) {
+      last.items.push(tx);
+    } else {
+      groups.push({ date: tx.date, items: [tx] });
+    }
+  });
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        <Text style={styles.heading}>Wallet</Text>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <StatusBar style="dark" />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Balance Hero */}
+        <LinearGradient
+          colors={COLORS.gradientPrimary}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.hero}
+        >
+          <Text style={styles.heroLabel}>Wallet Balance</Text>
+          <Text style={styles.heroBalance}>₹245.80</Text>
+          <Text style={styles.heroSub}>Available Balance</Text>
 
-        {/* Balance Card */}
-        <LinearGradient colors={['#10B981', '#047857']} style={styles.balanceCard} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-          <Text style={styles.balanceLabel}>Eco Points Balance</Text>
-          <Text style={styles.balanceValue}>—</Text>
-          <Text style={styles.balanceUnit}>points</Text>
+          <View style={styles.heroActions}>
+            <TouchableOpacity activeOpacity={0.85} style={styles.heroPill}>
+              <Text style={styles.heroPillText}>📤 Withdraw</Text>
+            </TouchableOpacity>
+            <TouchableOpacity activeOpacity={0.85} style={styles.heroPill}>
+              <Text style={styles.heroPillText}>➕ Add Money</Text>
+            </TouchableOpacity>
+          </View>
         </LinearGradient>
 
-        {/* Transaction List Placeholder */}
-        <Text style={styles.sectionLabel}>Transactions</Text>
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyIcon}>💸</Text>
-          <Text style={styles.emptyTitle}>No transactions yet</Text>
-          <Text style={styles.emptySubtitle}>Earn points by scheduling pickups.</Text>
+        {/* Quick Withdraw */}
+        <GlassCard padding={SPACING.base} style={styles.quickCard}>
+          <View style={styles.quickHeader}>
+            <Text style={styles.quickTitle}>Quick Withdraw</Text>
+            <Text style={styles.quickArrow}>→</Text>
+          </View>
+          <View style={styles.quickRow}>
+            {QUICK_AMOUNTS.map((amt) => (
+              <TouchableOpacity key={amt} activeOpacity={0.8} style={styles.quickPill}>
+                <Text style={styles.quickPillText}>{amt}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </GlassCard>
+
+        {/* Transaction History */}
+        <View style={styles.historySection}>
+          <SectionTitle title="Transaction History" action="Filter" onAction={() => {}} />
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipRow}
+          >
+            {FILTERS.map((f) => {
+              const active = activeFilter === f;
+              return (
+                <TouchableOpacity
+                  key={f}
+                  activeOpacity={0.8}
+                  onPress={() => setActiveFilter(f)}
+                  style={[styles.chip, active && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{f}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+
+          <View style={styles.txList}>
+            {groups.map((group) => (
+              <View key={group.date}>
+                <Text style={styles.groupHeader}>{group.date}</Text>
+                {group.items.map((tx, i) => (
+                  <TransactionItem
+                    key={`${group.date}-${i}`}
+                    icon={tx.icon}
+                    title={tx.title}
+                    subtitle={tx.subtitle}
+                    amount={tx.amount}
+                    isCredit={tx.isCredit}
+                  />
+                ))}
+              </View>
+            ))}
+          </View>
+
+          <TouchableOpacity activeOpacity={0.7} style={styles.loadMore}>
+            <Text style={styles.loadMoreText}>Load More Transactions</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -32,16 +130,116 @@ export default function WalletScreen(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  safe:         { flex: 1, backgroundColor: '#fff' },
-  container:    { flex: 1, padding: 20 },
-  heading:      { fontSize: 22, fontWeight: '700', color: '#111827', marginBottom: 20 },
-  balanceCard:  { borderRadius: 16, padding: 24, marginBottom: 24, alignItems: 'center' },
-  balanceLabel: { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 4 },
-  balanceValue: { fontSize: 48, fontWeight: '700', color: '#fff' },
-  balanceUnit:  { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
-  sectionLabel: { fontSize: 14, fontWeight: '600', color: '#6B7280', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
-  emptyCard:    { backgroundColor: '#F9FAFB', borderRadius: 12, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
-  emptyIcon:    { fontSize: 40, marginBottom: 8 },
-  emptyTitle:   { fontSize: 15, fontWeight: '600', color: '#374151', marginBottom: 4 },
-  emptySubtitle: { fontSize: 13, color: '#9CA3AF', textAlign: 'center' },
+  safe: { flex: 1, backgroundColor: COLORS.background },
+  scroll: { flex: 1 },
+  scrollContent: { paddingBottom: SPACING['4xl'] },
+
+  // Hero
+  hero: {
+    marginHorizontal: SPACING.base,
+    marginTop: SPACING.sm,
+    padding: SPACING['2xl'],
+    borderRadius: RADIUS['2xl'],
+    ...SHADOWS.button,
+  },
+  heroLabel: {
+    fontFamily: FONTS.regular,
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.8)',
+    textAlign: 'center',
+    marginBottom: SPACING.sm,
+  },
+  heroBalance: {
+    fontFamily: FONTS.extraBold,
+    fontSize: FONT_SIZES['4xl'],
+    color: '#FFFFFF',
+    textAlign: 'center',
+    letterSpacing: 1,
+  },
+  heroSub: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.sm,
+    color: 'rgba(255,255,255,0.65)',
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+  },
+  heroActions: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+    marginTop: SPACING.lg,
+  },
+  heroPill: {
+    flex: 1,
+    height: 44,
+    backgroundColor: '#FFFFFF',
+    borderRadius: RADIUS.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroPillText: {
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZES.base,
+    color: COLORS.primary,
+  },
+
+  // Quick Withdraw
+  quickCard: {
+    marginHorizontal: SPACING.base,
+    marginTop: SPACING.md,
+  },
+  quickHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  quickTitle: { fontFamily: FONTS.semiBold, fontSize: FONT_SIZES.base, color: COLORS.text },
+  quickArrow: { fontFamily: FONTS.semiBold, fontSize: FONT_SIZES.md, color: COLORS.primary },
+  quickRow: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+    marginTop: SPACING.md,
+  },
+  quickPill: {
+    flex: 1,
+    height: 44,
+    borderRadius: RADIUS.full,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primaryLighter,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickPillText: { fontFamily: FONTS.semiBold, fontSize: FONT_SIZES.base, color: COLORS.primary },
+
+  // History
+  historySection: {
+    marginHorizontal: SPACING.base,
+    marginTop: SPACING.lg,
+  },
+  chipRow: { gap: SPACING.sm, paddingBottom: SPACING.xs },
+  chip: {
+    paddingHorizontal: SPACING.base,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADIUS.full,
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+  },
+  chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  chipText: { fontFamily: FONTS.medium, fontSize: FONT_SIZES.sm, color: COLORS.textSecondary },
+  chipTextActive: { color: '#FFFFFF' },
+
+  txList: { marginTop: SPACING.md },
+  groupHeader: {
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    marginTop: SPACING.md,
+    marginBottom: SPACING.xs,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+
+  loadMore: { alignItems: 'center', marginTop: SPACING.base },
+  loadMoreText: { fontFamily: FONTS.semiBold, fontSize: FONT_SIZES.base, color: COLORS.primary },
 });

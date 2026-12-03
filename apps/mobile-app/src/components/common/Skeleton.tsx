@@ -1,6 +1,7 @@
 // @reloop/mobile-app — Skeleton loader with animated shimmer effect (Reanimated)
 import React, { useEffect } from 'react';
-import { StyleSheet, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

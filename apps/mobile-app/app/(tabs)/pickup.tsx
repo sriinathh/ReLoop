@@ -1,57 +1,226 @@
-// @reloop/mobile-app — Pickup tab screen stub
-import React from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// @reloop/mobile-app — Pickup tab screen (premium UI)
 import { useRouter } from 'expo-router';
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { GlassCard, SectionTitle, PickupCard, EmeraldButton } from '@/components/ui';
+import { COLORS, FONTS, FONT_SIZES, SPACING, RADIUS, SHADOWS } from '@/theme/design-system';
+
+const SCHEDULED_PICKUPS = [
+  {
+    id: 'RL-2026-0811',
+    title: 'E-Waste & Metal Recyclables',
+    date: 'Today · 2:00 PM - 4:00 PM',
+    items: 'Laptop, Iron wire, 4 Cans',
+    amount: '150.00',
+    status: 'assigned' as const,
+  },
+  {
+    id: 'RL-2026-0812',
+    title: 'Plastic & Cardboard',
+    date: 'Tomorrow · 10:00 AM - 12:00 PM',
+    items: 'PET Bottles, Cardboard boxes',
+    amount: '32.50',
+    status: 'scheduled' as const,
+  },
+];
+
+const COMPLETED_PICKUPS = [
+  {
+    id: 'RL-2026-0801',
+    title: 'Newspapers & Textbooks',
+    date: 'Jan 15, 2026 · 10:30 AM',
+    items: '8.2kg Paper products',
+    amount: '48.20',
+    status: 'completed' as const,
+  },
+  {
+    id: 'RL-2026-0795',
+    title: 'Glass Bottles',
+    date: 'Jan 10, 2026 · 3:00 PM',
+    items: '12 Glass containers',
+    amount: '18.00',
+    status: 'completed' as const,
+  },
+];
 
 export default function PickupScreen(): React.JSX.Element {
   const router = useRouter();
 
-  // TODO: fetch scheduled pickups from API
-  // TODO: implement schedule pickup use-case
+  const handlePickupPress = (pickupId: string, status: string) => {
+    if (status === 'assigned' || status === 'en_route') {
+      router.push(`/track/${pickupId}` as never);
+    } else {
+      router.push('/pickup-completed' as never);
+    }
+  };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.heading}>Pickups</Text>
+          <Text style={styles.heading}>My Pickups</Text>
+          <Text style={styles.subheading}>Manage and track your scrap recycling pickups</Text>
         </View>
 
-        <Pressable style={styles.scheduleButton}>
-          <Text style={styles.scheduleIcon}>➕</Text>
-          <Text style={styles.scheduleText}>Schedule a Pickup</Text>
-        </Pressable>
+        {/* Schedule a Pickup Card Banner */}
+        <GlassCard variant="green" padding={20} style={styles.scheduleCard}>
+          <View style={styles.scheduleRow}>
+            <View style={styles.flex1}>
+              <Text style={styles.scheduleTitle}>Got Scrap to Recycle?</Text>
+              <Text style={styles.scheduleDesc}>
+                Book a slot and a ReLoop pickup partner will collect it from your doorstep.
+              </Text>
+            </View>
+            <Text style={styles.scheduleIcon}>🛵</Text>
+          </View>
+          <EmeraldButton
+            title="Schedule a Pickup Now"
+            variant="primary"
+            size="md"
+            onPress={() => router.push('/book-pickup' as never)}
+            style={styles.scheduleBtn}
+          />
+        </GlassCard>
 
-        {/* Active Pickups Placeholder */}
-        <Text style={styles.sectionLabel}>Scheduled</Text>
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyIcon}>🚛</Text>
-          <Text style={styles.emptyTitle}>No scheduled pickups</Text>
-          <Text style={styles.emptySubtitle}>Tap the button above to schedule your first pickup.</Text>
+        {/* Active/Scheduled Pickups */}
+        <View style={styles.section}>
+          <SectionTitle title="Active Pickups" />
+          {SCHEDULED_PICKUPS.length > 0 ? (
+            SCHEDULED_PICKUPS.map((pickup) => (
+              <PickupCard
+                key={pickup.id}
+                title={pickup.title}
+                date={pickup.date}
+                items={pickup.items}
+                amount={pickup.amount}
+                status={pickup.status}
+                onPress={() => handlePickupPress(pickup.id, pickup.status)}
+              />
+            ))
+          ) : (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyIcon}>📅</Text>
+              <Text style={styles.emptyTitle}>No active pickups</Text>
+              <Text style={styles.emptySubtitle}>Your scheduled pickups will be shown here.</Text>
+            </View>
+          )}
         </View>
 
-        <Text style={styles.sectionLabel}>Completed</Text>
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyIcon}>✅</Text>
-          <Text style={styles.emptyTitle}>No completed pickups yet</Text>
-          <Text style={styles.emptySubtitle}>Your pickup history will appear here.</Text>
+        {/* Recent Completed Pickups */}
+        <View style={styles.section}>
+          <SectionTitle
+            title="Recent Completed"
+            action="View All History"
+            onAction={() => router.push('/history')}
+          />
+          {COMPLETED_PICKUPS.map((pickup) => (
+            <PickupCard
+              key={pickup.id}
+              title={pickup.title}
+              date={pickup.date}
+              items={pickup.items}
+              amount={pickup.amount}
+              status={pickup.status}
+              onPress={() => handlePickupPress(pickup.id, pickup.status)}
+            />
+          ))}
         </View>
+
+        <View style={{ height: 100 }} />
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe:           { flex: 1, backgroundColor: '#fff' },
-  container:      { flex: 1, padding: 20 },
-  header:         { marginBottom: 20 },
-  heading:        { fontSize: 22, fontWeight: '700', color: '#111827' },
-  scheduleButton: { backgroundColor: '#10B981', borderRadius: 12, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 24 },
-  scheduleIcon:   { fontSize: 20, color: '#fff' },
-  scheduleText:   { fontSize: 16, fontWeight: '600', color: '#fff' },
-  sectionLabel:   { fontSize: 14, fontWeight: '600', color: '#6B7280', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
-  emptyCard:      { backgroundColor: '#F9FAFB', borderRadius: 12, padding: 24, alignItems: 'center', marginBottom: 20, borderWidth: 1, borderColor: '#E5E7EB' },
-  emptyIcon:      { fontSize: 40, marginBottom: 8 },
-  emptyTitle:     { fontSize: 15, fontWeight: '600', color: '#374151', marginBottom: 4 },
-  emptySubtitle:  { fontSize: 13, color: '#9CA3AF', textAlign: 'center', lineHeight: 18 },
+  safe: { flex: 1, backgroundColor: COLORS.background },
+  scroll: { flex: 1 },
+  scrollContent: { paddingHorizontal: SPACING.base, paddingBottom: SPACING['4xl'] },
+  flex1: { flex: 1 },
+
+  // Header
+  header: {
+    paddingVertical: SPACING.lg,
+    gap: 4,
+  },
+  heading: {
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZES.xl,
+    color: COLORS.text,
+  },
+  subheading: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.textSecondary,
+  },
+
+  // Schedule Card
+  scheduleCard: {
+    marginBottom: SPACING.lg,
+  },
+  scheduleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SPACING.base,
+    gap: SPACING.md,
+  },
+  scheduleTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZES.md,
+    color: COLORS.text,
+  },
+  scheduleDesc: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    lineHeight: 18,
+    marginTop: 4,
+  },
+  scheduleIcon: {
+    fontSize: 48,
+  },
+  scheduleBtn: {
+    marginTop: SPACING.xs,
+  },
+
+  // Sections
+  section: {
+    marginBottom: SPACING.md,
+  },
+
+  // Empty state
+  emptyCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.xl,
+    padding: SPACING.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: COLORS.border,
+    gap: SPACING.xs,
+    ...SHADOWS.xs,
+  },
+  emptyIcon: {
+    fontSize: 36,
+    marginBottom: SPACING.xs,
+  },
+  emptyTitle: {
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZES.base,
+    color: COLORS.text,
+  },
+  emptySubtitle: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+  },
 });

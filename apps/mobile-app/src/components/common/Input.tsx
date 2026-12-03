@@ -1,6 +1,7 @@
 // @reloop/mobile-app — Typed TextInput wrapper with label, error, helper text, icons
 import React from 'react';
-import { View, Text, TextInput, StyleSheet, TextInputProps, ViewStyle } from 'react-native';
+import type { TextInputProps, ViewStyle } from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
 
 interface InputProps extends TextInputProps {
   label?: string;

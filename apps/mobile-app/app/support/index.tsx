@@ -1,78 +1,231 @@
-// @reloop/mobile-app — Support screen stub: FAQ, create ticket button, ticket list
+// @reloop/mobile-app — Support Center Screen (premium UI)
+import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, LayoutAnimation, Platform, UIManager } from 'react-native';
 
-interface FaqItem {
-  q: string;
-  a: string;
+import { GlassCard, ScreenWrapper, ScreenHeader, SectionTitle, InputField } from '@/components/ui';
+import { COLORS, FONTS, FONT_SIZES, SPACING, RADIUS, SHADOWS } from '@/theme/design-system';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const FAQS: FaqItem[] = [
-  { q: 'How do I schedule a pickup?',     a: 'Go to the Pickup tab and tap "Schedule a Pickup" to book your slot.' },
-  { q: 'What materials can I recycle?',   a: 'We accept paper, plastics, metals, e-waste, and glass. Use the AI Scanner for confirmation.' },
-  { q: 'How are eco-points calculated?',  a: 'You earn 10 points per kg of recyclable material successfully collected.' },
-  { q: 'How do I redeem my points?',      a: 'Visit the Rewards section to browse and redeem available vouchers and offers.' },
+const FAQS = [
+  {
+    q: 'What types of waste does ReLoop accept?',
+    a: 'We accept paper, cardboard, PET plastics, glass bottles, metal cans, and electronic e-waste. Items should be empty and rinsed.',
+  },
+  {
+    q: 'How does the pricing value estimation work?',
+    a: 'Our AI scanner detects the object and category, estimates its volume, and multiplies it by the current market scrap rate per kg in your area.',
+  },
+  {
+    q: 'How can I withdraw my earnings?',
+    a: 'You can transfer funds instantly from your ReLoop wallet directly to any valid UPI address or traditional bank account starting from a minimum of ₹50.',
+  },
 ];
 
 export default function SupportScreen(): React.JSX.Element {
+  const [searchQuery, setSearchQuery] = useState('');
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
-  // TODO: fetch support tickets from API
-  // TODO: implement create ticket flow
+  const toggleExpand = (index: number) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setExpandedIndex(expandedIndex === index ? null : index);
+  };
+
+  const filteredFaqs = FAQS.filter(
+    (faq) =>
+      faq.q.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      faq.a.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <Text style={styles.heading}>Support</Text>
+    <ScreenWrapper scrollable statusBarStyle="dark-content">
+      <ScreenHeader title="Help & Support" showBack />
+
+      {/* Search help articles */}
+      <GlassCard padding={12} style={styles.searchCard}>
+        <InputField
+          placeholder="Search support articles..."
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          leftIcon={<Text style={styles.searchIcon}>🔍</Text>}
+          containerStyle={styles.searchField}
+        />
+      </GlassCard>
+
+      {/* Core support channels */}
+      <View style={styles.section}>
+        <SectionTitle title="Connect With Us" />
+        <View style={styles.channelsRow}>
+          <TouchableOpacity
+            style={styles.channelCardWrapper}
+            activeOpacity={0.85}
+            onPress={() => router.push('/support/chat' as never)}
+          >
+            <GlassCard padding={16} style={styles.channelCard}>
+              <Text style={styles.channelEmoji}>🤖</Text>
+              <Text style={styles.channelTitle}>Chat with AI</Text>
+              <Text style={styles.channelDesc}>Instant automated eco assistance</Text>
+            </GlassCard>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.channelCardWrapper}
+            activeOpacity={0.85}
+            onPress={() => {}}
+          >
+            <GlassCard padding={16} style={styles.channelCard}>
+              <Text style={styles.channelEmoji}>🎫</Text>
+              <Text style={styles.channelTitle}>Raise Ticket</Text>
+              <Text style={styles.channelDesc}>Get help from human agent</Text>
+            </GlassCard>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <ScrollView style={styles.container}>
-        <Pressable style={styles.ticketButton}>
-          <Text style={styles.ticketText}>✉️  Create Support Ticket</Text>
-        </Pressable>
+      {/* FAQ Accordion */}
+      <View style={styles.section}>
+        <SectionTitle title="Frequently Asked Questions" />
+        {filteredFaqs.length > 0 ? (
+          filteredFaqs.map((faq, idx) => {
+            const isExpanded = expandedIndex === idx;
+            return (
+              <GlassCard key={idx} padding={0} style={styles.faqCard}>
+                <TouchableOpacity
+                  style={styles.faqHeader}
+                  activeOpacity={0.85}
+                  onPress={() => toggleExpand(idx)}
+                >
+                  <Text style={styles.faqQuestion}>{faq.q}</Text>
+                  <Text style={[styles.arrow, isExpanded && styles.arrowRotated]}>↓</Text>
+                </TouchableOpacity>
+                {isExpanded && (
+                  <View style={styles.faqBody}>
+                    <Text style={styles.faqAnswer}>{faq.a}</Text>
+                  </View>
+                )}
+              </GlassCard>
+            );
+          })
+        ) : (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyEmoji}>❓</Text>
+            <Text style={styles.emptyTitle}>No FAQs match your query</Text>
+            <Text style={styles.emptySubtitle}>Try changing your search terms or raise a ticket.</Text>
+          </View>
+        )}
+      </View>
 
-        <Text style={styles.sectionLabel}>Frequently Asked Questions</Text>
-        {FAQS.map((item, i) => (
-          <Pressable
-            key={i}
-            style={styles.faqItem}
-            onPress={() => setExpandedIndex(expandedIndex === i ? null : i)}
-          >
-            <View style={styles.faqHeader}>
-              <Text style={styles.faqQ}>{item.q}</Text>
-              <Text style={styles.faqChevron}>{expandedIndex === i ? '▲' : '▼'}</Text>
-            </View>
-            {expandedIndex === i && <Text style={styles.faqA}>{item.a}</Text>}
-          </Pressable>
-        ))}
-
-        <Text style={styles.sectionLabel}>My Tickets</Text>
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyIcon}>📩</Text>
-          <Text style={styles.emptyTitle}>No tickets yet</Text>
-          <Text style={styles.emptySubtitle}>Create a ticket if you need help with anything.</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <View style={{ height: 100 }} />
+    </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  safe:          { flex: 1, backgroundColor: '#fff' },
-  header:        { padding: 20, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
-  heading:       { fontSize: 22, fontWeight: '700', color: '#111827' },
-  container:     { flex: 1, padding: 20 },
-  ticketButton:  { backgroundColor: '#10B981', borderRadius: 10, padding: 16, alignItems: 'center', marginBottom: 24 },
-  ticketText:    { color: '#fff', fontWeight: '600', fontSize: 15 },
-  sectionLabel:  { fontSize: 12, fontWeight: '600', color: '#9CA3AF', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
-  faqItem:       { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, padding: 14, marginBottom: 8 },
-  faqHeader:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  faqQ:          { fontSize: 14, fontWeight: '600', color: '#374151', flex: 1, marginRight: 8 },
-  faqChevron:    { fontSize: 12, color: '#9CA3AF', marginTop: 2 },
-  faqA:          { fontSize: 13, color: '#6B7280', marginTop: 8, lineHeight: 20 },
-  emptyCard:     { backgroundColor: '#F9FAFB', borderRadius: 12, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
-  emptyIcon:     { fontSize: 40, marginBottom: 8 },
-  emptyTitle:    { fontSize: 15, fontWeight: '600', color: '#374151', marginBottom: 4 },
-  emptySubtitle: { fontSize: 13, color: '#9CA3AF', textAlign: 'center' },
+  searchCard: {
+    marginVertical: SPACING.xs,
+  },
+  searchField: {
+    marginBottom: 0,
+  },
+  searchIcon: {
+    fontSize: 16,
+  },
+
+  // Channels
+  section: {
+    marginTop: SPACING.lg,
+  },
+  channelsRow: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+  },
+  channelCardWrapper: {
+    flex: 1,
+  },
+  channelCard: {
+    alignItems: 'center',
+    gap: 4,
+    height: 140,
+    justifyContent: 'center',
+  },
+  channelEmoji: {
+    fontSize: 32,
+    marginBottom: SPACING.xs,
+  },
+  channelTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.text,
+  },
+  channelDesc: {
+    fontFamily: FONTS.regular,
+    fontSize: 10,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+  },
+
+  // FAQ Accordion
+  faqCard: {
+    marginBottom: SPACING.sm,
+    overflow: 'hidden',
+  },
+  faqHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: SPACING.base,
+    gap: SPACING.md,
+  },
+  faqQuestion: {
+    flex: 1,
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.text,
+  },
+  arrow: {
+    fontFamily: FONTS.bold,
+    fontSize: FONT_SIZES.base,
+    color: COLORS.primary,
+  },
+  arrowRotated: {
+    transform: [{ rotate: '180deg' }],
+  },
+  faqBody: {
+    paddingHorizontal: SPACING.base,
+    paddingBottom: SPACING.base,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingTop: SPACING.sm,
+    backgroundColor: COLORS.surface,
+  },
+  faqAnswer: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    lineHeight: 18,
+  },
+
+  emptyContainer: {
+    paddingVertical: SPACING['4xl'],
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.xs,
+  },
+  emptyEmoji: {
+    fontSize: 48,
+  },
+  emptyTitle: {
+    fontFamily: FONTS.semiBold,
+    fontSize: FONT_SIZES.base,
+    color: COLORS.text,
+  },
+  emptySubtitle: {
+    fontFamily: FONTS.regular,
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+  },
 });

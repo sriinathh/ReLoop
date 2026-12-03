@@ -1,5 +1,6 @@
 // @reloop/mobile-app — Redux store configuration with Redux Persist
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
+import * as SecureStore from 'expo-secure-store';
 import {
   persistStore,
   persistReducer,
@@ -10,14 +11,13 @@ import {
   PURGE,
   REGISTER,
 } from 'redux-persist';
-import * as SecureStore from 'expo-secure-store';
-import { Storage } from 'redux-persist';
+import type { Storage } from 'redux-persist';
 
 import authReducer from './slices/auth.slice';
-import userReducer from './slices/user.slice';
+import notificationReducer from './slices/notification.slice';
 import themeReducer from './slices/theme.slice';
 import uiReducer from './slices/ui.slice';
-import notificationReducer from './slices/notification.slice';
+import userReducer from './slices/user.slice';
 
 // ---------------------------------------------------------------------------
 // Secure storage adapter compatible with redux-persist

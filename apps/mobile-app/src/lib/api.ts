@@ -1,5 +1,6 @@
 // @reloop/mobile-app — Axios API client with token interceptors via expo-secure-store
-import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
+import type { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
+import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
 // ---------------------------------------------------------------------------

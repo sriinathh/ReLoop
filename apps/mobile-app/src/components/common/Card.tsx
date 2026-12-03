@@ -1,6 +1,7 @@
 // @reloop/mobile-app — Card component with shadow, border radius, padding variants
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
 

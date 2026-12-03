@@ -1,6 +1,7 @@
 // @reloop/mobile-app — ThemeProvider that bridges Redux color scheme to a React context
 import React, { createContext, useContext, useMemo } from 'react';
 import { useColorScheme as useDeviceColorScheme } from 'react-native';
+
 import { useAppSelector } from '@/hooks/useAppSelector';
 import { lightTheme, darkTheme } from '@/theme';
 import type { AppTheme } from '@/theme';
