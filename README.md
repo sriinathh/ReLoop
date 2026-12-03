@@ -8,6 +8,7 @@ The platform allows users to identify recyclable waste, schedule pickups, track 
 
 ---
   DEMO :  https://drive.google.com/file/d/1K9_fNvDOnNlAQI_1ioNINnk3fS9cPcBv/view
+  
 ## 🌍 About the Project
 
 Traditional waste management systems often lack proper tracking, user engagement and transparent reward mechanisms.
@@ -252,13 +253,6 @@ ReLoop aims to contribute towards:
 - Promoting environmental awareness.
 - Building a reward-driven circular economy.
 
-## 👨‍💻 Team ReLoop
-
-**Project Contributors**
-
-- P. Srinath
-- V. Shiva Ganesh
-- Assis Mohanty
 
 **Project Domain:** Artificial Intelligence | Sustainable Technology | Waste Management | Circular Economy
 
